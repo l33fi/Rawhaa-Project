@@ -13,3 +13,7 @@ Integrated platform for startups offering marketing, design, and management serv
 - SQL / SQLite
 - draw.IO (UML & DFD)
 - Excel & Power BI *(in progress)*
+
+<p align="center">
+  <img src="docs/rawhaa-logo.jpeg" alt="Rawhaa Logo" width="220">
+</p>
