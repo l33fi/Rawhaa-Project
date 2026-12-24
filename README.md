@@ -2,7 +2,7 @@
 Integrated platform for startups offering marketing, design, and management services - built with Python (OOP), SQLite, Web, and Data Analytics 
 
 ## Project Structure
-- **'docs/'**: System analysis, design documents, feasibility study, and diagrams ('Use Case', 'DFD', 'UML Class Diagram').
+- **'docs/'**: System analysis, design documents, feasibility study, and diagrams ('Use Case', 'DFD', 'UML Class Diagram'، 'ERD').
 --------------------------------------------------------------------------------
 ## System Design & Diagram ##
 
@@ -17,6 +17,8 @@ Integrated platform for startups offering marketing, design, and management serv
 ![DFD Level 1](docs/dfd-level-1.png)
 #### Level 2 - Detailed Sub-Processes
 ![DFD Level 2](docs/dfd-level-2.png) 
+### 4. Entity Relationship Diagram (ERD)
+![ERD](docs/erd-diagram.png)
 
 --------------------------------------------------------------------------------
 - **'data/'**: SQLite database and sample 'CSV' dataset.
