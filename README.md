@@ -33,5 +33,5 @@ Integrated platform for startups offering marketing, design, and management serv
 - Excel & Power BI *(in progress)*
 
 <p align="center">
-  <img src="docs/rawhaa-logo.jpeg" alt="Rawhaa Logo" width="220">
+  <img src="docs/rawhaa-logo.png" alt="Rawhaa Logo" width="220">
 </p>
