@@ -1,4 +1,7 @@
 # Rawhaa-Project
+<p align="center">
+  <img src="docs/rawhaa-logo.png" alt="Rawhaa Logo" width="220">
+</p>
 Integrated platform for startups offering marketing, design, and management services - built with Python (OOP), SQLite, Web, and Data Analytics 
 
 ## Project Structure
@@ -31,7 +34,3 @@ Integrated platform for startups offering marketing, design, and management serv
 - SQL / SQLite
 - draw.IO (UML & DFD)
 - Excel & Power BI *(in progress)*
-
-<p align="center">
-  <img src="docs/rawhaa-logo.png" alt="Rawhaa Logo" width="220">
-</p>
