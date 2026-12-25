@@ -5,7 +5,7 @@ PRAGMA foreign_keys = ON;
 -- Clients Seeds
 INSERT OR IGNORE INTO clients (name, email, phone, business_type) VALUES
     ('Lina Ahmed',     'lina.ahmed@example.com', '+966500000001', 'Boutique Store'),
-    ('Dareen Asaad',   'd.asaad@example.com',    '+966500000002', 'Coffee Roastery'),
+    ('Dareen Al-Oufi',   'd.O123@example.com',    '+966500000002', 'Game Development Studio'),
     ('Osama Hussain',  'os.hu123@example.com',   '+966500000003', 'Book Store'),
     ('Adam Noor',      'a.noor@example.com',     '+966500000004', 'Fitness Studio');
 
