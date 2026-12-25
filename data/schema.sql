@@ -2,6 +2,13 @@
 
 PRAGMA foreign_keys = ON;
 
+DROP TABLE IF EXISTS support_tickets;
+DROP TABLE IF EXISTS payments;
+DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS services;
+DROP TABLE IF EXISTS admins;
+DROP TABLE IF EXISTS clients;
+
 -- Clients Table
 CREATE TABLE IF NOT EXISTS clients (
     client_id     INTEGER PRIMARY KEY AUTOINCREMENT,
