@@ -11,9 +11,9 @@ Integrated platform for startups offering marketing, design, and management serv
 ## System Design & Diagram ##
 
 ### 1. Use Case Diagram
-![Use Case Diagram](docs/use-case-diagram.png)
+![Use Case Diagram](docs/usecase-diagram.png)
 ### 2. UML Class Diagram
-![UML Class Diagram](docs/uml-class-diagram.png)
+![UML Class Diagram](docs/uml.png)
 ### 3. Data Flow Diagram (DFD)
 #### Level 0 - Context Diagram
 ![DFD Level 0](docs/dfd-level-0.png)
@@ -22,7 +22,7 @@ Integrated platform for startups offering marketing, design, and management serv
 #### Level 2 - Detailed Sub-Processes
 ![DFD Level 2](docs/dfd-level-2.png) 
 ### 4. Entity Relationship Diagram (ERD)
-![ERD](docs/erd-diagram.png)
+![ERD](docs/erd.png)
 
 --------------------------------------------------------------------------------
 - **'data/'**: SQLite database and sample 'CSV' dataset.
