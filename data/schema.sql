@@ -1,75 +1,99 @@
--- Rawhaa Database
-
+-- Enable foreign key constraints and concurrent read/write mode (WAL)
 PRAGMA foreign_keys = ON;
+PRAGMA journal_mode = WAL;
 
-DROP TABLE IF EXISTS support_tickets;
-DROP TABLE IF EXISTS payments;
-DROP TABLE IF EXISTS orders;
-DROP TABLE IF EXISTS services;
-DROP TABLE IF EXISTS admins;
-DROP TABLE IF EXISTS clients;
-
--- Clients Table
+-- 1. D1: Clients
 CREATE TABLE IF NOT EXISTS clients (
     client_id     INTEGER PRIMARY KEY AUTOINCREMENT,
-    name          TEXT    NOT NULL,
-    email         TEXT    NOT NULL UNIQUE,
-    phone         TEXT    NOT NULL,
+    full_name     TEXT NOT NULL,
+    email         TEXT NOT NULL UNIQUE,
+    phone         TEXT,
     business_type TEXT,
-    created_at    TEXT    NOT NULL DEFAULT (datetime('now'))
+    password_hash TEXT NOT NULL,
+    created_at    DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
--- Admins Table
+-- 2. D2: Internal Staff (Admins)
 CREATE TABLE IF NOT EXISTS admins (
-    admin_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name     TEXT    NOT NULL,
-    role     TEXT    NOT NULL,
-    email    TEXT    NOT NULL UNIQUE
+    admin_id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    full_name     TEXT NOT NULL,
+    email         TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    role          TEXT NOT NULL CHECK (role IN ('admin', 'specialist', 'support', 'manager')),
+    department    TEXT NOT NULL CHECK (department IN ('management', 'design', 'marketing', 'content', 'feasibility', 'technical_support')),
+    is_active     INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+    created_at    DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
--- Services Table
+-- 3. D3: Services
 CREATE TABLE IF NOT EXISTS services (
-    service_id  INTEGER PRIMARY KEY AUTOINCREMENT,
-    title       TEXT    NOT NULL,
-    category    TEXT    NOT NULL,
-    price       REAL    NOT NULL CHECK (price >= 0),
-    description TEXT
+    service_id    INTEGER PRIMARY KEY AUTOINCREMENT,
+    title         TEXT NOT NULL,
+    category      TEXT NOT NULL CHECK (category IN ('design', 'marketing', 'content', 'feasibility')),
+    price         REAL NOT NULL CHECK (price >= 0),
+    description   TEXT,
+    is_active     INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+    created_at    DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
--- Orders Table
+-- 4. D4: Promo Codes
+CREATE TABLE IF NOT EXISTS promo_codes (
+    promo_id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    code             TEXT NOT NULL UNIQUE,
+    discount_percent REAL NOT NULL CHECK (discount_percent > 0 AND discount_percent <= 100),
+    expiry_date      DATE,
+    is_active        INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+    created_by       INTEGER,
+    created_at       DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (created_by) REFERENCES admins(admin_id) ON DELETE SET NULL
+);
+
+-- 5. D5: Orders
 CREATE TABLE IF NOT EXISTS orders (
-    order_id     INTEGER PRIMARY KEY AUTOINCREMENT,
-    client_id    INTEGER NOT NULL,
-    service_id   INTEGER NOT NULL,
-    order_date   TEXT    NOT NULL DEFAULT (datetime('now')),
-    status       TEXT    NOT NULL DEFAULT 'Pending'
-                         CHECK (status IN ('Pending', 'In Progress', 'Completed', 'Cancelled')),
-    total_amount REAL    NOT NULL CHECK (total_amount >= 0),
-    FOREIGN KEY (client_id)  REFERENCES clients(client_id)   ON DELETE CASCADE,
-    FOREIGN KEY (service_id) REFERENCES services(service_id) ON DELETE RESTRICT
+    order_id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    client_id            INTEGER NOT NULL,
+    service_id           INTEGER NOT NULL,
+    assigned_to          INTEGER,
+    order_date           DATETIME DEFAULT CURRENT_TIMESTAMP,
+    status               TEXT NOT NULL DEFAULT 'pending'
+                         CHECK (status IN ('pending', 'in_progress', 'delivered', 'completed', 'cancelled')),
+    total_amount         REAL NOT NULL CHECK (total_amount >= 0),
+    is_feasibility_study INTEGER NOT NULL DEFAULT 0 CHECK (is_feasibility_study IN (0, 1)),
+    delivery_link        TEXT,
+    updated_at           DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (client_id)   REFERENCES clients(client_id)   ON DELETE CASCADE,
+    FOREIGN KEY (service_id)  REFERENCES services(service_id) ON DELETE RESTRICT,
+    FOREIGN KEY (assigned_to) REFERENCES admins(admin_id)     ON DELETE SET NULL
 );
 
--- Payments Table
+-- 6. D6: Payments (1 : 0..1 relationship with orders)
 CREATE TABLE IF NOT EXISTS payments (
-    payment_id   INTEGER PRIMARY KEY AUTOINCREMENT,
-    order_id     INTEGER NOT NULL UNIQUE, 
-    amount       REAL    NOT NULL CHECK (amount >= 0),
-    promo_code   TEXT,
-    payment_date TEXT    NOT NULL DEFAULT (datetime('now')),
-    status       TEXT    NOT NULL DEFAULT 'Paid'
-                         CHECK (status IN ('Pending', 'Paid', 'Refunded', 'Failed')),
-    FOREIGN KEY (order_id) REFERENCES orders(order_id) ON DELETE CASCADE
+    payment_id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id        INTEGER NOT NULL UNIQUE,
+    promo_id        INTEGER,
+    amount_paid     REAL NOT NULL CHECK (amount_paid >= 0),
+    payment_method  TEXT NOT NULL,
+    payment_status  TEXT NOT NULL DEFAULT 'pending'
+                    CHECK (payment_status IN ('pending', 'paid', 'failed', 'refunded')),
+    transaction_ref TEXT,
+    payment_date    DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (order_id) REFERENCES orders(order_id)      ON DELETE CASCADE,
+    FOREIGN KEY (promo_id) REFERENCES promo_codes(promo_id) ON DELETE SET NULL
 );
 
--- Support Tickets Table
+-- 7. D7: Support Tickets
 CREATE TABLE IF NOT EXISTS support_tickets (
-    ticket_id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    client_id         INTEGER NOT NULL,
-    admin_id          INTEGER, 
-    issue_description TEXT    NOT NULL,
-    status            TEXT    NOT NULL DEFAULT 'Open'
-                              CHECK (status IN ('Open', 'In Progress', 'Resolved', 'Closed')),
-    created_at        TEXT    NOT NULL DEFAULT (datetime('now')),
-    FOREIGN KEY (client_id) REFERENCES clients(client_id) ON DELETE CASCADE,
-    FOREIGN KEY (admin_id)  REFERENCES admins(admin_id)   ON DELETE SET NULL
+    ticket_id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    client_id       INTEGER NOT NULL,
+    order_id        INTEGER,
+    assigned_to     INTEGER,
+    category        TEXT NOT NULL CHECK (category IN ('technical', 'service')),
+    issue_subject   TEXT NOT NULL,
+    status          TEXT NOT NULL DEFAULT 'open'
+                    CHECK (status IN ('open', 'in_progress', 'resolved', 'closed')),
+    resolution_note TEXT,
+    created_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (client_id)   REFERENCES clients(client_id) ON DELETE CASCADE,
+    FOREIGN KEY (order_id)    REFERENCES orders(order_id)   ON DELETE SET NULL,
+    FOREIGN KEY (assigned_to) REFERENCES admins(admin_id)   ON DELETE SET NULL
 );
