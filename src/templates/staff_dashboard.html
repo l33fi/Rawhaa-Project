@@ -1,0 +1,358 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {{ 'لوحة الفريق — روحاء' if lang == 'ar' else 'Staff Dashboard — Rawhaa' }}
+{% endblock %}
+
+{% block content %}
+  {% set role = session.get('role') %}
+  {% set is_lead = role in ('admin', 'manager') %}
+
+  {% set role_labels = {
+    'admin': 'مدير النظام' if lang == 'ar' else 'Admin',
+    'manager': 'مدير العمليات' if lang == 'ar' else 'Manager',
+    'specialist': 'مختص تنفيذ' if lang == 'ar' else 'Specialist',
+    'support': 'دعم فني' if lang == 'ar' else 'Support'
+  } %}
+
+  {% set order_labels = {
+    'pending': 'قيد الانتظار' if lang == 'ar' else 'Pending',
+    'in_progress': 'قيد التنفيذ' if lang == 'ar' else 'In Progress',
+    'delivered': 'تم التسليم' if lang == 'ar' else 'Delivered',
+    'completed': 'مكتمل' if lang == 'ar' else 'Completed',
+    'cancelled': 'ملغي' if lang == 'ar' else 'Cancelled'
+  } %}
+
+  {% set ticket_labels = {
+    'open': 'مفتوحة' if lang == 'ar' else 'Open',
+    'in_progress': 'قيد المعالجة' if lang == 'ar' else 'In Progress',
+    'resolved': 'تم الحل' if lang == 'ar' else 'Resolved',
+    'closed': 'مغلقة' if lang == 'ar' else 'Closed'
+  } %}
+
+  {% set ticket_cat_labels = {
+    'technical': 'تقنية' if lang == 'ar' else 'Technical',
+    'service': 'خدمة' if lang == 'ar' else 'Service'
+  } %}
+
+  {% set ns = namespace(active_orders=0, open_tickets=0) %}
+  {% for o in orders %}
+    {% if o['status'] in ('pending', 'in_progress') %}
+      {% set ns.active_orders = ns.active_orders + 1 %}
+    {% endif %}
+  {% endfor %}
+  {% for ticket in tickets %}
+    {% if ticket['status'] in ('open', 'in_progress') %}
+      {% set ns.open_tickets = ns.open_tickets + 1 %}
+    {% endif %}
+  {% endfor %}
+
+  <section class="dash-wrap">
+    <div class="container">
+      <!-- Header -->
+      <div class="dash-head">
+        <div>
+          <span class="section-kicker">
+            {{ 'مساحة عمل الفريق' if lang == 'ar' else 'Internal Workspace' }}
+          </span>
+          <h1>
+            {{ session.get('full_name') }}
+            <span class="role-chip">{{ role_labels.get(role, role) }}</span>
+          </h1>
+          <p>
+            {% if is_lead %}
+              {{ 'نظرة شاملة على الطلبات وتذاكر الدعم والعملاء.' if lang == 'ar' else 'Overview of orders, support tickets, and registered clients.' }}
+            {% elif role == 'specialist' %}
+              {{ 'الطلبات المسندة إليك لتحديث الحالة وإرفاق رابط التسليم.' if lang == 'ar' else 'Orders assigned to you for status updates and delivery links.' }}
+            {% else %}
+              {{ 'تذاكر الدعم المسندة إليك للمتابعة وإضافة ملاحظات الحل.' if lang == 'ar' else 'Support tickets assigned to you for resolution updates.' }}
+            {% endif %}
+          </p>
+        </div>
+
+        {% if is_lead %}
+          <div class="dash-actions">
+            <a href="{{ url_for('staff_services') }}" class="btn btn-primary btn-sm">
+              {{ 'إدارة الخدمات' if lang == 'ar' else 'Manage Services' }}
+            </a>
+            <a href="{{ url_for('staff_promos') }}" class="btn btn-outline btn-sm">
+              {{ 'أكواد الخصم' if lang == 'ar' else 'Promo Codes' }}
+            </a>
+            <a href="{{ url_for('staff_payments') }}" class="btn btn-outline btn-sm">
+              {{ 'المدفوعات' if lang == 'ar' else 'Payments' }}
+            </a>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="stats-grid">
+        {% if is_lead or role == 'specialist' %}
+          <div class="card stat-card">
+            <span class="stat-label">{{ 'إجمالي الطلبات' if lang == 'ar' else 'Total Orders' }}</span>
+            <span class="stat-value num">{{ orders|length }}</span>
+          </div>
+          <div class="card stat-card">
+            <span class="stat-label">{{ 'طلبات نشطة' if lang == 'ar' else 'Active Orders' }}</span>
+            <span class="stat-value stat-value-teal num">{{ ns.active_orders }}</span>
+          </div>
+        {% endif %}
+
+        {% if is_lead or role == 'support' %}
+          <div class="card stat-card">
+            <span class="stat-label">{{ 'تذاكر قيد المتابعة' if lang == 'ar' else 'Open Tickets' }}</span>
+            <span class="stat-value num">{{ ns.open_tickets }}</span>
+          </div>
+        {% endif %}
+
+        {% if is_lead %}
+          <div class="card stat-card">
+            <span class="stat-label">{{ 'العملاء المسجلون' if lang == 'ar' else 'Registered Clients' }}</span>
+            <span class="stat-value num">{{ clients|length }}</span>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Orders Section -->
+      {% if is_lead or role == 'specialist' %}
+        <div class="panel-section">
+          <div class="panel-head">
+            <h2>{{ 'الطلبات' if lang == 'ar' else 'Orders' }}</h2>
+            <span class="panel-count num">{{ orders|length }}</span>
+          </div>
+
+          {% if orders %}
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>{{ 'العميل والخدمة' if lang == 'ar' else 'Client & Service' }}</th>
+                    <th>{{ 'المبلغ' if lang == 'ar' else 'Amount' }}</th>
+                    <th>{{ 'الحالة' if lang == 'ar' else 'Status' }}</th>
+                    {% if is_lead %}
+                      <th>{{ 'إسناد إلى' if lang == 'ar' else 'Assign To' }}</th>
+                    {% endif %}
+                    <th>{{ 'تحديث الحالة ورابط التسليم' if lang == 'ar' else 'Update Status & Delivery' }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for o in orders %}
+                    <tr>
+                      <td class="num">#{{ o['order_id'] }}</td>
+                      <td>
+                        <strong>{{ o['service_title'] }}</strong>
+                        <span class="table-sub">
+                          {{ o['client_name'] }}
+                          {% if o['is_feasibility_study'] == 1 %}
+                            · {{ 'دراسة جدوى' if lang == 'ar' else 'Feasibility' }}
+                          {% endif %}
+                        </span>
+                      </td>
+                      <td class="num">
+                        {{ '%.2f'|format(o['total_amount']) }}
+                        {{ 'ر.س' if lang == 'ar' else 'SAR' }}
+                      </td>
+                      <td>
+                        <span class="status-badge status-{{ o['status'] }}">
+                          {{ order_labels.get(o['status'], o['status']) }}
+                        </span>
+                        {% if o['order_date'] %}
+                          <span class="table-sub num">{{ o['order_date'][:10] }}</span>
+                        {% endif %}
+                      </td>
+
+                      {% if is_lead %}
+                        <td>
+                          <form method="POST" action="{{ url_for('staff_assign_order', order_id=o['order_id']) }}" class="inline-form">
+                            <select name="assigned_to" class="compact-control" required>
+                              <option value="">{{ 'اختر موظفاً' if lang == 'ar' else 'Select staff' }}</option>
+                              {% for member in staff_list %}
+                                <option value="{{ member['admin_id'] }}"
+                                        {{ 'selected' if o['assigned_to'] == member['admin_id'] else '' }}>
+                                  {{ member['full_name'] }} ({{ role_labels.get(member['role'], member['role']) }})
+                                </option>
+                              {% endfor %}
+                            </select>
+                            <button type="submit" class="btn btn-outline btn-sm">
+                              {{ 'إسناد' if lang == 'ar' else 'Assign' }}
+                            </button>
+                          </form>
+                        </td>
+                      {% endif %}
+
+                      <td>
+                        <form method="POST" action="{{ url_for('staff_update_order', order_id=o['order_id']) }}" class="inline-form">
+                          <select name="status" class="compact-control">
+                            {% for st in order_statuses %}
+                              <option value="{{ st }}" {{ 'selected' if o['status'] == st else '' }}>
+                                {{ order_labels.get(st, st) }}
+                              </option>
+                            {% endfor %}
+                          </select>
+                          <input
+                            type="url"
+                            name="delivery_link"
+                            value="{{ o['delivery_link'] or '' }}"
+                            class="compact-control compact-input-wide"
+                            placeholder="{{ 'رابط التسليم (اختياري)' if lang == 'ar' else 'Delivery URL (optional)' }}"
+                          >
+                          <button type="submit" class="btn btn-teal btn-sm">
+                            {{ 'حفظ' if lang == 'ar' else 'Save' }}
+                          </button>
+                        </form>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="card empty-box">
+              {{ 'لا توجد طلبات مسجلة حالياً.' if lang == 'ar' else 'No orders found yet.' }}
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <!-- Support Tickets Section -->
+      {% if is_lead or role == 'support' %}
+        <div class="panel-section">
+          <div class="panel-head">
+            <h2>{{ 'تذاكر الدعم الفني' if lang == 'ar' else 'Support Tickets' }}</h2>
+            <span class="panel-count num">{{ tickets|length }}</span>
+          </div>
+
+          {% if tickets %}
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>{{ 'الموضوع والعميل' if lang == 'ar' else 'Subject & Client' }}</th>
+                    <th>{{ 'النوع' if lang == 'ar' else 'Category' }}</th>
+                    <th>{{ 'الحالة' if lang == 'ar' else 'Status' }}</th>
+                    {% if is_lead %}
+                      <th>{{ 'إسناد إلى' if lang == 'ar' else 'Assign To' }}</th>
+                    {% endif %}
+                    <th>{{ 'الحالة وملاحظة الحل' if lang == 'ar' else 'Status & Resolution' }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for ticket in tickets %}
+                    <tr>
+                      <td class="num">#{{ ticket['ticket_id'] }}</td>
+                      <td>
+                        <strong>{{ ticket['issue_subject'] }}</strong>
+                        <span class="table-sub">
+                          {{ ticket['client_name'] }}
+                          {% if ticket['order_id'] %}
+                            · {{ 'طلب' if lang == 'ar' else 'Order' }} #{{ ticket['order_id'] }}
+                          {% endif %}
+                        </span>
+                      </td>
+                      <td>{{ ticket_cat_labels.get(ticket['category'], ticket['category']) }}</td>
+                      <td>
+                        <span class="status-badge status-{{ ticket['status'] }}">
+                          {{ ticket_labels.get(ticket['status'], ticket['status']) }}
+                        </span>
+                      </td>
+
+                      {% if is_lead %}
+                        <td>
+                          <form method="POST" action="{{ url_for('staff_assign_ticket', ticket_id=ticket['ticket_id']) }}" class="inline-form">
+                            <select name="assigned_to" class="compact-control" required>
+                              <option value="">{{ 'اختر موظفاً' if lang == 'ar' else 'Select staff' }}</option>
+                              {% for member in staff_list %}
+                                <option value="{{ member['admin_id'] }}"
+                                        {{ 'selected' if ticket['assigned_to'] == member['admin_id'] else '' }}>
+                                  {{ member['full_name'] }} ({{ role_labels.get(member['role'], member['role']) }})
+                                </option>
+                              {% endfor %}
+                            </select>
+                            <button type="submit" class="btn btn-outline btn-sm">
+                              {{ 'إسناد' if lang == 'ar' else 'Assign' }}
+                            </button>
+                          </form>
+                        </td>
+                      {% endif %}
+
+                      <td>
+                        <form method="POST" action="{{ url_for('staff_update_ticket', ticket_id=ticket['ticket_id']) }}" class="inline-form">
+                          <select name="status" class="compact-control">
+                            {% for st in ticket_statuses %}
+                              <option value="{{ st }}" {{ 'selected' if ticket['status'] == st else '' }}>
+                                {{ ticket_labels.get(st, st) }}
+                              </option>
+                            {% endfor %}
+                          </select>
+                          <input
+                            type="text"
+                            name="resolution_note"
+                            value="{{ ticket['resolution_note'] or '' }}"
+                            class="compact-control compact-input-wide"
+                            placeholder="{{ 'ملاحظة الحل' if lang == 'ar' else 'Resolution note' }}"
+                          >
+                          <button type="submit" class="btn btn-teal btn-sm">
+                            {{ 'حفظ' if lang == 'ar' else 'Save' }}
+                          </button>
+                        </form>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="card empty-box">
+              {{ 'لا توجد تذاكر دعم حالياً.' if lang == 'ar' else 'No support tickets yet.' }}
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <!-- Clients Directory (Admin / Manager only) -->
+      {% if is_lead %}
+        <div class="panel-section">
+          <div class="panel-head">
+            <h2>{{ 'دليل العملاء' if lang == 'ar' else 'Clients Directory' }}</h2>
+            <span class="panel-count num">{{ clients|length }}</span>
+          </div>
+
+          {% if clients %}
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>{{ 'الاسم الكامل' if lang == 'ar' else 'Full Name' }}</th>
+                    <th>{{ 'البريد الإلكتروني' if lang == 'ar' else 'Email' }}</th>
+                    <th>{{ 'الجوال' if lang == 'ar' else 'Phone' }}</th>
+                    <th>{{ 'مجال المشروع' if lang == 'ar' else 'Business Type' }}</th>
+                    <th>{{ 'تاريخ التسجيل' if lang == 'ar' else 'Joined' }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for c in clients %}
+                    <tr>
+                      <td class="num">#{{ c['client_id'] }}</td>
+                      <td><strong>{{ c['full_name'] }}</strong></td>
+                      <td>{{ c['email'] }}</td>
+                      <td class="num">{{ c['phone'] or '—' }}</td>
+                      <td>{{ c['business_type'] or '—' }}</td>
+                      <td class="num">{{ c['created_at'][:10] if c['created_at'] else '—' }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="card empty-box">
+              {{ 'لم يسجّل أي عميل بعد.' if lang == 'ar' else 'No clients have registered yet.' }}
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}
