@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {{ ('الدفع للطلب #' ~ order['order_id'] ~ ' — روحاء') if lang == 'ar' else ('Pay Order #' ~ order['order_id'] ~ ' — Rawhaa') }}
+{% endblock %}
+
+{% block content %}
+  {% set method_labels = {
+    'mada': 'مدى' if lang == 'ar' else 'Mada',
+    'credit_card': 'بطاقة ائتمان' if lang == 'ar' else 'Credit Card',
+    'apple_pay': 'Apple Pay',
+    'bank_transfer': 'تحويل بنكي' if lang == 'ar' else 'Bank Transfer'
+  } %}
+
+  <section class="auth-wrap">
+    <div class="container">
+      <div class="card form-card form-card-wide">
+        <div class="auth-head">
+          <span class="section-kicker">
+            {{ 'إتمام الدفع' if lang == 'ar' else 'Checkout' }}
+            <span class="num" dir="ltr">#{{ order['order_id'] }}</span>
+          </span>
+          <h1>{{ order['service_title'] }}</h1>
+          <p>
+            {{ 'اختر طريقة الدفع لتسجيل العملية وبدء تنفيذ طلبك.' if lang == 'ar' else 'Select a payment method to record your payment and start fulfillment.' }}
+          </p>
+        </div>
+
+        <div class="summary-total" style="margin-top: 0; padding-top: 0; border-top: none; margin-bottom: 1.2rem;">
+          <span>{{ 'المبلغ المستحق' if lang == 'ar' else 'Amount Due' }}</span>
+          <span class="summary-total-value num">
+            {% if existing_payment %}
+              {{ '%.2f'|format(existing_payment['amount_paid']) }}
+            {% else %}
+              {{ '%.2f'|format(order['total_amount']) }}
+            {% endif %}
+            {{ 'ر.س' if lang == 'ar' else 'SAR' }}
+          </span>
+        </div>
+
+        <form method="POST" action="{{ url_for('pay_order', order_id=order['order_id']) }}">
+          <div class="form-group">
+            <span class="form-label">{{ 'طريقة الدفع' if lang == 'ar' else 'Payment Method' }}</span>
+            <div class="methods-grid">
+              {% for m in payment_methods %}
+                <label class="method-option">
+                  <input
+                    type="radio"
+                    name="payment_method"
+                    value="{{ m }}"
+                    {{ 'checked' if (existing_payment and existing_payment['payment_method'] == m) or (not existing_payment and loop.first) else '' }}
+                    required
+                  >
+                  <span>{{ method_labels.get(m, m) }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          {% if not existing_payment %}
+            <div class="form-group">
+              <label for="promo_code" class="form-label">
+                {{ 'كود الخصم (اختياري)' if lang == 'ar' else 'Promo Code (Optional)' }}
+              </label>
+              <input
+                type="text"
+                id="promo_code"
+                name="promo_code"
+                class="form-control"
+                placeholder="RAWHAA15"
+                style="text-transform: uppercase;"
+                autocomplete="off"
+              >
+              <span class="form-hint">
+                {{ 'يُحسب الخصم تلقائياً من قاعدة البيانات عند تأكيد الدفع.' if lang == 'ar' else 'Discount is calculated directly from the database on submit.' }}
+              </span>
+            </div>
+          {% else %}
+            <div class="note-box">
+              {{ 'يوجد سجل دفع سابق لهذا الطلب وسيتم تحديث حالته إلى مدفوع مباشرة.' if lang == 'ar' else 'An existing payment attempt was found for this order and will be updated to paid.' }}
+            </div>
+          {% endif %}
+
+          <div class="note-box" style="margin-bottom: 1rem;">
+            {{ 'ملاحظة: عملية الدفع هنا تجريبية لبيئة التطوير وتولّد رقماً مرجعياً محلياً.' if lang == 'ar' else 'Note: Checkout is simulated for local development and generates a local reference code.' }}
+          </div>
+
+          <button type="submit" class="btn btn-teal w-full">
+            {{ 'تأكيد وإتمام الدفع' if lang == 'ar' else 'Confirm & Pay' }}
+          </button>
+        </form>
+
+        <div class="auth-foot">
+          <a href="{{ url_for('order_detail', order_id=order['order_id']) }}">
+            {{ '← العودة لتفاصيل الطلب' if lang == 'ar' else '← Back to order details' }}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
