@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {{ 'الخدمات — روحاء' if lang == 'ar' else 'Services — Rawhaa' }}
+{% endblock %}
+
+{% block content %}
+  {% set cat_labels = {
+    'design': 'التصميم والهوية' if lang == 'ar' else 'Design & Branding',
+    'marketing': 'التسويق' if lang == 'ar' else 'Marketing',
+    'content': 'المحتوى' if lang == 'ar' else 'Content',
+    'feasibility': 'دراسات الجدوى' if lang == 'ar' else 'Feasibility'
+  } %}
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">
+            {{ 'كتالوج الخدمات' if lang == 'ar' else 'Service Catalog' }}
+          </span>
+          <h2>
+            {{ 'كل الخدمات المتاحة حالياً' if lang == 'ar' else 'All available services' }}
+          </h2>
+          <p>
+            {{ 'اختر القسم لتصفية القائمة، واضغط طلب الخدمة للبدء مباشرة.' if lang == 'ar' else 'Filter by department and select a service to start your order.' }}
+          </p>
+        </div>
+      </div>
+
+      {% if services %}
+        <!-- Department filter pills -->
+        <div class="filter-bar" role="group" aria-label="{{ 'تصفية الخدمات' if lang == 'ar' else 'Filter services' }}">
+          <button type="button" class="filter-btn is-active" data-filter="all">
+            {{ 'الكل' if lang == 'ar' else 'All' }} ({{ services|length }})
+          </button>
+          {% for key, label in cat_labels.items() %}
+            <button type="button" class="filter-btn" data-filter="{{ key }}">
+              {{ label }}
+            </button>
+          {% endfor %}
+        </div>
+
+        <div class="grid-services" id="services-grid">
+          {% for s in services %}
+            <article class="card card-interactive service-card" data-category="{{ s['category'] }}">
+              <span class="service-cat">{{ cat_labels.get(s['category'], s['category']) }}</span>
+              <h3>{{ s['title'] }}</h3>
+              <p>
+                {{ s['description'] or ('نطاق عمل محدد مع متابعة مباشرة لحالة التنفيذ حتى التسليم.' if lang == 'ar' else 'Defined scope with direct status tracking until handover.') }}
+              </p>
+              <div class="service-foot">
+                <span class="service-price num">
+                  {{ '%.2f'|format(s['price']) }}
+                  {{ 'ر.س' if lang == 'ar' else 'SAR' }}
+                </span>
+                <a href="{{ url_for('create_order', service_id=s['service_id']) }}" class="btn btn-teal btn-sm">
+                  {{ 'طلب الخدمة' if lang == 'ar' else 'Order Now' }}
+                </a>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+
+        <div class="card empty-box" id="filter-empty" style="display: none; margin-top: 1rem;">
+          {{ 'لا توجد خدمات مضافة في هذا القسم حالياً.' if lang == 'ar' else 'No services are available in this category yet.' }}
+        </div>
+      {% else %}
+        <div class="card empty-box">
+          <p>
+            {% if lang == 'ar' %}
+              لا توجد خدمات نشطة في قاعدة البيانات حالياً.
+            {% else %}
+              There are no active services in the database yet.
+            {% endif %}
+          </p>
+          {% if session.get('user_type') == 'staff' and session.get('role') in ('admin', 'manager') %}
+            <a href="{{ url_for('staff_services') }}" class="btn btn-primary btn-sm">
+              {{ 'إدارة وإضافة الخدمات' if lang == 'ar' else 'Manage & Add Services' }}
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    // Client-side department filtering for the services catalog
+    (function () {
+      const buttons = document.querySelectorAll(".filter-btn");
+      const cards = document.querySelectorAll("#services-grid .service-card");
+      const emptyBox = document.getElementById("filter-empty");
+      if (!buttons.length || !cards.length) return;
+
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const selected = btn.dataset.filter;
+          let visibleCount = 0;
+
+          buttons.forEach((b) => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+
+          cards.forEach((card) => {
+            const match = selected === "all" || card.dataset.category === selected;
+            card.classList.toggle("is-hidden", !match);
+            if (match) visibleCount++;
+          });
+
+          if (emptyBox) {
+            emptyBox.style.display = visibleCount === 0 ? "block" : "none";
+          }
+        });
+      });
+    })();
+  </script>
+{% endblock %}
