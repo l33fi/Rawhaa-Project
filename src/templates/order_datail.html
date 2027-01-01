@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {{ ('طلب #' ~ order['order_id'] ~ ' — روحاء') if lang == 'ar' else ('Order #' ~ order['order_id'] ~ ' — Rawhaa') }}
+{% endblock %}
+
+{% block content %}
+  {% set cat_labels = {
+    'design': 'التصميم والهوية' if lang == 'ar' else 'Design & Branding',
+    'marketing': 'التسويق' if lang == 'ar' else 'Marketing',
+    'content': 'المحتوى' if lang == 'ar' else 'Content',
+    'feasibility': 'دراسات الجدوى' if lang == 'ar' else 'Feasibility'
+  } %}
+
+  {% set order_labels = {
+    'pending': 'قيد الانتظار' if lang == 'ar' else 'Pending',
+    'in_progress': 'قيد التنفيذ' if lang == 'ar' else 'In Progress',
+    'delivered': 'تم التسليم' if lang == 'ar' else 'Delivered',
+    'completed': 'مكتمل' if lang == 'ar' else 'Completed',
+    'cancelled': 'ملغي' if lang == 'ar' else 'Cancelled'
+  } %}
+
+  {% set pay_labels = {
+    'pending': 'معلّق' if lang == 'ar' else 'Pending',
+    'paid': 'مدفوع' if lang == 'ar' else 'Paid',
+    'failed': 'فاشل' if lang == 'ar' else 'Failed',
+    'refunded': 'مسترجع' if lang == 'ar' else 'Refunded'
+  } %}
+
+  {% set method_labels = {
+    'mada': 'مدى' if lang == 'ar' else 'Mada',
+    'credit_card': 'بطاقة ائتمان' if lang == 'ar' else 'Credit Card',
+    'apple_pay': 'Apple Pay',
+    'bank_transfer': 'تحويل بنكي' if lang == 'ar' else 'Bank Transfer'
+  } %}
+
+  {% set step_map = {'pending': 1, 'in_progress': 2, 'delivered': 3, 'completed': 4} %}
+  {% set current_step = step_map.get(order['status'], 0) %}
+
+  <section class="dash-wrap">
+    <div class="container">
+      <div class="dash-head">
+        <div>
+          <span class="section-kicker">
+            {{ 'تفاصيل الطلب' if lang == 'ar' else 'Order Details' }}
+            <span class="num" dir="ltr">#{{ order['order_id'] }}</span>
+          </span>
+          <h1>
+            {{ order['service_title'] }}
+            <span class="status-badge status-{{ order['status'] }}" style="margin-inline-start: 0.45rem; vertical-align: middle;">
+              {{ order_labels.get(order['status'], order['status']) }}
+            </span>
+          </h1>
+          <p>
+            {{ cat_labels.get(order['service_category'], order['service_category']) }}
+            {% if order['order_date'] %}
+              · <span class="num">{{ order['order_date'][:10] }}</span>
+            {% endif %}
+          </p>
+        </div>
+
+        <div class="dash-actions">
+          <a href="{{ url_for('client_dashboard') }}" class="btn btn-outline btn-sm">
+            {{ '← العودة للوحتي' if lang == 'ar' else '← Back to Dashboard' }}
+          </a>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <!-- Main Order Progress Card -->
+        <div class="card">
+          <div class="panel-head">
+            <h2>{{ 'حالة التنفيذ' if lang == 'ar' else 'Execution Progress' }}</h2>
+          </div>
+
+          {% if order['status'] == 'cancelled' %}
+            <div class="note-box note-box-warn">
+              {{ 'تم إلغاء هذا الطلب ولا يمكن المتابعة به أو دفعه.' if lang == 'ar' else 'This order has been cancelled and cannot be paid or resumed.' }}
+            </div>
+          {% else %}
+            <div class="stepper">
+              <div class="step-item {{ 'is-done' if current_step >= 1 else '' }} {{ 'is-current' if current_step == 1 else '' }}">
+                <span class="num">01</span> · {{ order_labels['pending'] }}
+              </div>
+              <div class="step-item {{ 'is-done' if current_step >= 2 else '' }} {{ 'is-current' if current_step == 2 else '' }}">
+                <span class="num">02</span> · {{ order_labels['in_progress'] }}
+              </div>
+              <div class="step-item {{ 'is-done' if current_step >= 3 else '' }} {{ 'is-current' if current_step == 3 else '' }}">
+                <span class="num">03</span> · {{ order_labels['delivered'] }}
+              </div>
+              <div class="step-item {{ 'is-done' if current_step >= 4 else '' }}">
+                <span class="num">04</span> · {{ order_labels['completed'] }}
+              </div>
+            </div>
+          {% endif %}
+
+          <dl class="summary-list">
+            <div class="summary-row">
+              <dt>{{ 'الموظف المسؤول' if lang == 'ar' else 'Assigned Specialist' }}</dt>
+              <dd>{{ order['assigned_staff_name'] or ('لم يُعيّن بعد' if lang == 'ar' else 'Pending assignment') }}</dd>
+            </div>
+            <div class="summary-row">
+              <dt>{{ 'دراسة جدوى' if lang == 'ar' else 'Feasibility Study' }}</dt>
+              <dd>{{ ('نعم' if lang == 'ar' else 'Yes') if order['is_feasibility_study'] == 1 else ('لا' if lang == 'ar' else 'No') }}</dd>
+            </div>
+            <div class="summary-row">
+              <dt>{{ 'آخر تحديث' if lang == 'ar' else 'Last Updated' }}</dt>
+              <dd class="num">{{ order['updated_at'][:16] if order['updated_at'] else '—' }}</dd>
+            </div>
+            <div class="summary-row">
+              <dt>{{ 'ملف التسليم' if lang == 'ar' else 'Delivery File' }}</dt>
+              <dd>
+                {% set link = order['delivery_link'] %}
+                {% if link and (link.startswith('http://') or link.startswith('https://')) %}
+                  <a href="{{ link }}" target="_blank" rel="noopener noreferrer" class="btn btn-teal btn-sm">
+                    {{ 'فتح رابط التسليم' if lang == 'ar' else 'Open Delivery Link' }}
+                  </a>
+                {% elif link %}
+                  <span>{{ link }}</span>
+                {% else %}
+                  <span style="color: var(--text-soft); font-weight: 400;">
+                    {{ 'يُضاف عند التسليم' if lang == 'ar' else 'Available upon delivery' }}
+                  </span>
+                {% endif %}
+              </dd>
+            </div>
+          </dl>
+
+          <div class="action-row">
+            <a href="{{ url_for('create_ticket') }}" class="btn btn-outline btn-sm">
+              {{ 'فتح تذكرة دعم بخصوص الطلب' if lang == 'ar' else 'Open Support Ticket' }}
+            </a>
+
+            {% if order['status'] == 'pending' %}
+              <form method="POST" action="{{ url_for('cancel_order', order_id=order['order_id']) }}">
+                <button type="submit" class="btn btn-danger-outline btn-sm">
+                  {{ 'إلغاء الطلب' if lang == 'ar' else 'Cancel Order' }}
+                </button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Payment Summary Card -->
+        <div class="card">
+          <div class="panel-head">
+            <h2>{{ 'ملخص الدفع' if lang == 'ar' else 'Payment Summary' }}</h2>
+          </div>
+
+          <dl class="summary-list">
+            <div class="summary-row">
+              <dt>{{ 'قيمة الطلب' if lang == 'ar' else 'Order Total' }}</dt>
+              <dd class="num">{{ '%.2f'|format(order['total_amount']) }} {{ 'ر.س' if lang == 'ar' else 'SAR' }}</dd>
+            </div>
+
+            {% if payment %}
+              <div class="summary-row">
+                <dt>{{ 'حالة الدفع' if lang == 'ar' else 'Payment Status' }}</dt>
+                <dd>
+                  <span class="status-badge status-{{ payment['payment_status'] }}">
+                    {{ pay_labels.get(payment['payment_status'], payment['payment_status']) }}
+                  </span>
+                </dd>
+              </div>
+              <div class="summary-row">
+                <dt>{{ 'طريقة الدفع' if lang == 'ar' else 'Method' }}</dt>
+                <dd>{{ method_labels.get(payment['payment_method'], payment['payment_method']) }}</dd>
+              </div>
+              {% if payment['promo_code'] %}
+                <div class="summary-row">
+                  <dt>{{ 'كود الخصم' if lang == 'ar' else 'Promo Code' }}</dt>
+                  <dd><span class="code-tag">{{ payment['promo_code'] }}</span></dd>
+                </div>
+              {% endif %}
+              <div class="summary-row">
+                <dt>{{ 'المبلغ المدفوع' if lang == 'ar' else 'Amount Paid' }}</dt>
+                <dd class="num">{{ '%.2f'|format(payment['amount_paid']) }} {{ 'ر.س' if lang == 'ar' else 'SAR' }}</dd>
+              </div>
+              {% if payment['transaction_ref'] %}
+                <div class="summary-row">
+                  <dt>{{ 'الرقم المرجعي' if lang == 'ar' else 'Transaction Ref' }}</dt>
+                  <dd class="num" dir="ltr">{{ payment['transaction_ref'] }}</dd>
+                </div>
+              {% endif %}
+            {% else %}
+              <div class="summary-row">
+                <dt>{{ 'حالة الدفع' if lang == 'ar' else 'Payment Status' }}</dt>
+                <dd>
+                  <span class="status-badge status-pending">
+                    {{ 'غير مدفوع' if lang == 'ar' else 'Unpaid' }}
+                  </span>
+                </dd>
+              </div>
+            {% endif %}
+          </dl>
+
+          {% if order['status'] != 'cancelled' and (not payment or payment['payment_status'] != 'paid') %}
+            <a href="{{ url_for('pay_order', order_id=order['order_id']) }}" class="btn btn-teal w-full" style="margin-top: 1.15rem;">
+              {{ 'إتمام الدفع الآن' if lang == 'ar' else 'Complete Payment' }}
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
