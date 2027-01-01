@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {{ 'فتح تذكرة دعم — روحاء' if lang == 'ar' else 'New Support Ticket — Rawhaa' }}
+{% endblock %}
+
+{% block content %}
+  {% set ticket_cat_labels = {
+    'technical': 'دعم تقني (مشكلة في الموقع أو الحساب)' if lang == 'ar' else 'Technical (site or account issue)',
+    'service': 'استفسار خدمة أو طلب' if lang == 'ar' else 'Service or order inquiry'
+  } %}
+
+  <section class="auth-wrap">
+    <div class="container">
+      <div class="card form-card form-card-wide">
+        <div class="auth-head">
+          <span class="section-kicker">
+            {{ 'الدعم الفني' if lang == 'ar' else 'Support' }}
+          </span>
+          <h1>{{ 'فتح تذكرة جديدة' if lang == 'ar' else 'Submit a support ticket' }}</h1>
+          <p>
+            {{ 'اكتب مشكلتك أو استفسارك وسيرد فريق الدعم عليك عبر لوحتك.' if lang == 'ar' else 'Share your issue or question and our support team will respond on your dashboard.' }}
+          </p>
+        </div>
+
+        <form method="POST" action="{{ url_for('create_ticket') }}">
+          <div class="form-group">
+            <label for="category" class="form-label">
+              {{ 'نوع التذكرة' if lang == 'ar' else 'Ticket Category' }}
+            </label>
+            <select id="category" name="category" class="form-control" required>
+              {% for cat in categories %}
+                <option value="{{ cat }}">{{ ticket_cat_labels.get(cat, cat) }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="order_id" class="form-label">
+              {{ 'الطلب المرتبط (اختياري)' if lang == 'ar' else 'Related Order (Optional)' }}
+            </label>
+            <select id="order_id" name="order_id" class="form-control">
+              <option value="">{{ 'استفسار عام بدون ربط بطلب' if lang == 'ar' else 'General inquiry (no linked order)' }}</option>
+              {% for o in orders %}
+                <option value="{{ o['order_id'] }}">
+                  #{{ o['order_id'] }} — {{ o['service_title'] }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="issue_subject" class="form-label">
+              {{ 'موضوع التذكرة' if lang == 'ar' else 'Issue Subject' }}
+            </label>
+            <input
+              type="text"
+              id="issue_subject"
+              name="issue_subject"
+              class="form-control"
+              placeholder="{{ 'مثال: تعديل بيانات الهوية أو استفسار عن موعد التسليم' if lang == 'ar' else 'e.g. Question about delivery timeline' }}"
+              required
+            >
+          </div>
+
+          <button type="submit" class="btn btn-primary w-full">
+            {{ 'إرسال التذكرة' if lang == 'ar' else 'Submit Ticket' }}
+          </button>
+        </form>
+
+        <div class="auth-foot">
+          <a href="{{ url_for('client_dashboard') }}">
+            {{ '← العودة إلى لوحتي' if lang == 'ar' else '← Back to my dashboard' }}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
