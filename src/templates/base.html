@@ -1,1 +1,207 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ text_dir }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ t('brand_name') }}{% endblock %}</title>
 
+  <!-- Google Fonts: DM Sans for English + Almarai as fallback if Myriad Arabic isn't installed -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <!-- Living background layer (clearer washes + animated geometric SVG shapes) -->
+  <div class="bg-scene" aria-hidden="true">
+    <div class="bg-wash bg-wash-teal"></div>
+    <div class="bg-wash bg-wash-navy"></div>
+    <div class="bg-wash bg-wash-clay"></div>
+
+    <svg class="bg-shapes-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+      <!-- Top-left concentric dashed & solid rings (dot inside inner ring so rotation stays centered) -->
+      <g data-parallax="26">
+        <g class="shape-spin-cw">
+          <circle cx="185" cy="205" r="145" stroke="#0F2942" stroke-opacity="0.24" stroke-width="1.8" stroke-dasharray="8 9"/>
+          <circle cx="185" cy="205" r="95" stroke="#1A9E96" stroke-opacity="0.34" stroke-width="1.8"/>
+          <circle cx="185" cy="205" r="46" fill="#1A9E96" fill-opacity="0.06"/>
+          <circle cx="280" cy="205" r="6" fill="#1A9E96" fill-opacity="0.45"/>
+        </g>
+      </g>
+
+      <!-- Top-right floating rounded square -->
+      <g data-parallax="-28">
+        <g class="shape-float-a">
+          <rect x="1180" y="115" width="112" height="112" rx="22"
+                transform="rotate(18 1236 171)"
+                fill="#C8643C" fill-opacity="0.07"
+                stroke="#C8643C" stroke-opacity="0.38" stroke-width="2"/>
+          <rect x="1202" y="137" width="68" height="68" rx="14"
+                transform="rotate(18 1236 171)"
+                stroke="#0F2942" stroke-opacity="0.2" stroke-width="1.4" stroke-dasharray="5 6"/>
+        </g>
+      </g>
+
+      <!-- Upper-center floating ring & dot -->
+      <g data-parallax="34">
+        <g class="shape-float-c">
+          <circle cx="760" cy="140" r="11" stroke="#0F2942" stroke-opacity="0.32" stroke-width="1.9"/>
+          <circle cx="945" cy="245" r="8" fill="#1A9E96" fill-opacity="0.28"/>
+        </g>
+      </g>
+
+      <!-- Mid-left floating ring + soft dot -->
+      <g data-parallax="-20">
+        <g class="shape-pulse">
+          <circle cx="345" cy="495" r="34" fill="#0F2942" fill-opacity="0.04"
+                  stroke="#1A9E96" stroke-opacity="0.34" stroke-width="1.8"/>
+          <circle cx="315" cy="455" r="6" fill="#C8643C" fill-opacity="0.42"/>
+        </g>
+      </g>
+
+      <!-- Mid-right diamond & crisp plus mark -->
+      <g data-parallax="30">
+        <g class="shape-float-b">
+          <rect x="1035" y="405" width="38" height="38" rx="6"
+                transform="rotate(45 1054 424)"
+                fill="#1A9E96" fill-opacity="0.09"
+                stroke="#1A9E96" stroke-opacity="0.42" stroke-width="1.8"/>
+          <path d="M1115 352 V372 M1105 362 H1125"
+                stroke="#0F2942" stroke-opacity="0.32" stroke-width="2" stroke-linecap="round"/>
+        </g>
+      </g>
+
+      <!-- Bottom-left tilted capsule shape -->
+      <g data-parallax="24">
+        <g class="shape-float-a">
+          <rect x="95" y="655" width="128" height="58" rx="29"
+                transform="rotate(-16 159 684)"
+                fill="#0F2942" fill-opacity="0.05"
+                stroke="#0F2942" stroke-opacity="0.26" stroke-width="1.8"/>
+        </g>
+      </g>
+
+      <!-- Lower-center rotating diamond -->
+      <g data-parallax="-24">
+        <g class="shape-spin-ccw">
+          <rect x="520" y="705" width="44" height="44" rx="8"
+                transform="rotate(45 542 727)"
+                fill="#C8643C" fill-opacity="0.08"
+                stroke="#C8643C" stroke-opacity="0.38" stroke-width="1.8"/>
+        </g>
+      </g>
+
+      <!-- Bottom-right large rotating dashed ring (dot on inner ring for exact center rotation) -->
+      <g data-parallax="22">
+        <g class="shape-spin-ccw">
+          <circle cx="1275" cy="755" r="200" stroke="#0F2942" stroke-opacity="0.2" stroke-width="1.8" stroke-dasharray="6 11"/>
+          <circle cx="1275" cy="755" r="142" stroke="#C8643C" stroke-opacity="0.26" stroke-width="1.6" stroke-dasharray="40 28"/>
+          <circle cx="1133" cy="755" r="7" fill="#0F2942" fill-opacity="0.34"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="page-shell">
+    <!-- Navbar -->
+    <header class="navbar">
+      <div class="container navbar-inner">
+        <a href="{{ url_for('index') }}" class="brand">
+          <img src="{{ url_for('static', filename='rawhaa-logo.png') }}" alt="{{ t('brand_name') }}">
+          <span>{{ t('brand_name') }}</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="{{ url_for('index') }}"
+             class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">
+            {{ t('nav_home') }}
+          </a>
+          <a href="{{ url_for('services') }}"
+             class="nav-link {% if request.endpoint == 'services' %}active{% endif %}">
+            {{ t('nav_services') }}
+          </a>
+
+          {% if session.get('user_type') == 'client' %}
+            <a href="{{ url_for('client_dashboard') }}"
+               class="nav-link {% if request.endpoint == 'client_dashboard' %}active{% endif %}">
+              {{ t('nav_dashboard') }}
+            </a>
+          {% elif session.get('user_type') == 'staff' %}
+            <a href="{{ url_for('staff_dashboard') }}"
+               class="nav-link {% if request.endpoint == 'staff_dashboard' %}active{% endif %}">
+              {{ t('nav_staff_dashboard') }}
+            </a>
+            {% if session.get('role') in ('admin', 'manager') %}
+              <a href="{{ url_for('staff_services') }}"
+                 class="nav-link {% if request.endpoint == 'staff_services' %}active{% endif %}">
+                {{ t('nav_manage_services') }}
+              </a>
+              <a href="{{ url_for('staff_promos') }}"
+                 class="nav-link {% if request.endpoint == 'staff_promos' %}active{% endif %}">
+                {{ t('nav_promos') }}
+              </a>
+              <a href="{{ url_for('staff_payments') }}"
+                 class="nav-link {% if request.endpoint == 'staff_payments' %}active{% endif %}">
+                {{ t('nav_payments') }}
+              </a>
+            {% endif %}
+          {% endif %}
+        </nav>
+
+        <div class="nav-actions">
+          {% set next_lang = 'en' if lang == 'ar' else 'ar' %}
+          <a href="{{ url_for('set_language', lang_code=next_lang) }}" class="lang-toggle">
+            {{ 'EN' if lang == 'ar' else 'عربي' }}
+          </a>
+
+          {% if session.get('user_type') %}
+            <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">
+              {{ t('nav_logout') }}
+            </a>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-outline btn-sm">
+              {{ t('nav_login') }}
+            </a>
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">
+              {{ t('nav_register') }}
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </header>
+
+    <!-- Flash notifications -->
+    <main>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="container flash-list">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>{{ t('footer_tagline') }}</span>
+        <div class="nav-links">
+          {% if not session.get('user_type') %}
+            <a href="{{ url_for('staff_login') }}" class="nav-link">{{ t('nav_staff_login') }}</a>
+          {% endif %}
+          <span>{{ t('footer_rights') }}</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='motion.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
