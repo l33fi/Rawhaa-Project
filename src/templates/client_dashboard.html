@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {{ 'لوحتي — روحاء' if lang == 'ar' else 'My Dashboard — Rawhaa' }}
+{% endblock %}
+
+{% block content %}
+  {% set order_labels = {
+    'pending': 'قيد الانتظار' if lang == 'ar' else 'Pending',
+    'in_progress': 'قيد التنفيذ' if lang == 'ar' else 'In Progress',
+    'delivered': 'تم التسليم' if lang == 'ar' else 'Delivered',
+    'completed': 'مكتمل' if lang == 'ar' else 'Completed',
+    'cancelled': 'ملغي' if lang == 'ar' else 'Cancelled'
+  } %}
+
+  {% set ticket_labels = {
+    'open': 'مفتوحة' if lang == 'ar' else 'Open',
+    'in_progress': 'قيد المعالجة' if lang == 'ar' else 'In Progress',
+    'resolved': 'تم الحل' if lang == 'ar' else 'Resolved',
+    'closed': 'مغلقة' if lang == 'ar' else 'Closed'
+  } %}
+
+  {% set ticket_cat_labels = {
+    'technical': 'تقنية' if lang == 'ar' else 'Technical',
+    'service': 'خدمة' if lang == 'ar' else 'Service'
+  } %}
+
+  {% set ns = namespace(active_orders=0, open_tickets=0, total_spend=0.0) %}
+  {% for o in orders %}
+    {% if o['status'] in ('pending', 'in_progress') %}
+      {% set ns.active_orders = ns.active_orders + 1 %}
+    {% endif %}
+    {% if o['status'] != 'cancelled' %}
+      {% set ns.total_spend = ns.total_spend + o['total_amount'] %}
+    {% endif %}
+  {% endfor %}
+  {% for ticket in tickets %}
+    {% if ticket['status'] in ('open', 'in_progress') %}
+      {% set ns.open_tickets = ns.open_tickets + 1 %}
+    {% endif %}
+  {% endfor %}
+
+  <section class="dash-wrap">
+    <div class="container">
+      <!-- Header -->
+      <div class="dash-head">
+        <div>
+          <span class="section-kicker">
+            {{ 'بوابة العملاء' if lang == 'ar' else 'Client Portal' }}
+          </span>
+          <h1>{{ 'أهلاً، ' ~ session.get('full_name') if lang == 'ar' else 'Welcome, ' ~ session.get('full_name') }}</h1>
+          <p>
+            {{ 'تابع حالة طلباتك، استلم ملفات المشاريع، وافتح تذاكر الدعم من هنا.' if lang == 'ar' else 'Track your orders, access delivered files, and reach support anytime.' }}
+          </p>
+        </div>
+
+        <div class="dash-actions">
+          <a href="{{ url_for('services') }}" class="btn btn-primary btn-sm">
+            {{ 'طلب خدمة جديدة' if lang == 'ar' else 'New Order' }}
+          </a>
+          <a href="{{ url_for('create_ticket') }}" class="btn btn-outline btn-sm">
+            {{ 'فتح تذكرة دعم' if lang == 'ar' else 'Open Ticket' }}
+          </a>
+        </div>
+      </div>
+
+      <!-- Summary Strip -->
+      <div class="stats-grid">
+        <div class="card stat-card">
+          <span class="stat-label">{{ 'إجمالي الطلبات' if lang == 'ar' else 'Total Orders' }}</span>
+          <span class="stat-value num">{{ orders|length }}</span>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-label">{{ 'طلبات قيد المتابعة' if lang == 'ar' else 'Active Orders' }}</span>
+          <span class="stat-value stat-value-teal num">{{ ns.active_orders }}</span>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-label">{{ 'تذاكر مفتوحة' if lang == 'ar' else 'Open Tickets' }}</span>
+          <span class="stat-value num">{{ ns.open_tickets }}</span>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-label">{{ 'قيمة الطلبات غير الملغاة' if lang == 'ar' else 'Active Order Value' }}</span>
+          <span class="stat-value num">
+            {{ '%.2f'|format(ns.total_spend) }}
+            <span style="font-size: 0.9rem; font-weight: 700;">{{ 'ر.س' if lang == 'ar' else 'SAR' }}</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Client Orders -->
+      <div class="panel-section">
+        <div class="panel-head">
+          <h2>{{ 'طلباتي' if lang == 'ar' else 'My Orders' }}</h2>
+          <span class="panel-count num">{{ orders|length }}</span>
+        </div>
+
+        {% if orders %}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>{{ 'الخدمة' if lang == 'ar' else 'Service' }}</th>
+                  <th>{{ 'المبلغ' if lang == 'ar' else 'Total' }}</th>
+                  <th>{{ 'الحالة' if lang == 'ar' else 'Status' }}</th>
+                  <th>{{ 'التاريخ' if lang == 'ar' else 'Date' }}</th>
+                  <th>{{ 'إجراء' if lang == 'ar' else 'Action' }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for o in orders %}
+                  <tr>
+                    <td class="num"><span dir="ltr">#{{ o['order_id'] }}</span></td>
+                    <td>
+                      <strong>{{ o['service_title'] }}</strong>
+                      {% if o['is_feasibility_study'] == 1 %}
+                        <span class="table-sub">{{ 'دراسة جدوى' if lang == 'ar' else 'Feasibility study' }}</span>
+                      {% endif %}
+                    </td>
+                    <td class="num">
+                      {{ '%.2f'|format(o['total_amount']) }}
+                      {{ 'ر.س' if lang == 'ar' else 'SAR' }}
+                    </td>
+                    <td>
+                      <span class="status-badge status-{{ o['status'] }}">
+                        {{ order_labels.get(o['status'], o['status']) }}
+                      </span>
+                    </td>
+                    <td class="num">{{ o['order_date'][:10] if o['order_date'] else '—' }}</td>
+                    <td>
+                      <div class="inline-form">
+                        <a href="{{ url_for('order_detail', order_id=o['order_id']) }}" class="btn btn-outline btn-sm">
+                          {{ 'التفاصيل' if lang == 'ar' else 'Details' }}
+                        </a>
+                        {% if o['status'] == 'pending' %}
+                          <a href="{{ url_for('pay_order', order_id=o['order_id']) }}" class="btn btn-teal btn-sm">
+                            {{ 'الدفع' if lang == 'ar' else 'Pay' }}
+                          </a>
+                        {% endif %}
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="card empty-box">
+            <p>
+              {{ 'ما عندك طلبات حتى الآن — تصفح الخدمات وابدأ أول طلب.' if lang == 'ar' else 'You have no orders yet — browse our catalog to place your first order.' }}
+            </p>
+            <a href="{{ url_for('services') }}" class="btn btn-primary btn-sm">
+              {{ 'تصفح الخدمات' if lang == 'ar' else 'Browse Services' }}
+            </a>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Client Support Tickets -->
+      <div class="panel-section">
+        <div class="panel-head">
+          <h2>{{ 'تذاكر الدعم الفني' if lang == 'ar' else 'My Support Tickets' }}</h2>
+          <span class="panel-count num">{{ tickets|length }}</span>
+        </div>
+
+        {% if tickets %}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>{{ 'الموضوع' if lang == 'ar' else 'Subject' }}</th>
+                  <th>{{ 'النوع' if lang == 'ar' else 'Category' }}</th>
+                  <th>{{ 'الطلب المرتبط' if lang == 'ar' else 'Order' }}</th>
+                  <th>{{ 'الحالة' if lang == 'ar' else 'Status' }}</th>
+                  <th>{{ 'ملاحظة الفريق' if lang == 'ar' else 'Team Note' }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for ticket in tickets %}
+                  <tr>
+                    <td class="num"><span dir="ltr">#{{ ticket['ticket_id'] }}</span></td>
+                    <td>
+                      <strong>{{ ticket['issue_subject'] }}</strong>
+                      {% if ticket['created_at'] %}
+                        <span class="table-sub num">{{ ticket['created_at'][:10] }}</span>
+                      {% endif %}
+                    </td>
+                    <td>{{ ticket_cat_labels.get(ticket['category'], ticket['category']) }}</td>
+                    <td class="num">
+                      {% if ticket['order_id'] %}
+                        <a href="{{ url_for('order_detail', order_id=ticket['order_id']) }}" class="nav-link" style="padding: 0;">
+                          <span dir="ltr">#{{ ticket['order_id'] }}</span>
+                        </a>
+                      {% else %}
+                        —
+                      {% endif %}
+                    </td>
+                    <td>
+                      <span class="status-badge status-{{ ticket['status'] }}">
+                        {{ ticket_labels.get(ticket['status'], ticket['status']) }}
+                      </span>
+                    </td>
+                    <td>{{ ticket['resolution_note'] or '—' }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="card empty-box">
+            {{ 'لا توجد تذاكر دعم مفتوحة حالياً.' if lang == 'ar' else 'No support tickets submitted yet.' }}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endblock %}
