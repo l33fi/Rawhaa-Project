@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {{ 'تأكيد الطلب — روحاء' if lang == 'ar' else 'Confirm Order — Rawhaa' }}
+{% endblock %}
+
+{% block content %}
+  {% set cat_labels = {
+    'design': 'التصميم والهوية' if lang == 'ar' else 'Design & Branding',
+    'marketing': 'التسويق' if lang == 'ar' else 'Marketing',
+    'content': 'المحتوى' if lang == 'ar' else 'Content',
+    'feasibility': 'دراسات الجدوى' if lang == 'ar' else 'Feasibility'
+  } %}
+
+  <section class="auth-wrap">
+    <div class="container">
+      <div class="card form-card form-card-wide">
+        <div class="auth-head">
+          <span class="section-kicker">
+            {{ 'طلب خدمة جديدة' if lang == 'ar' else 'New Order' }}
+          </span>
+          <h1>{{ service['title'] }}</h1>
+          <p>
+            {{ service['description'] or ('نطاق عمل محدد مع متابعة مباشرة لحالة التنفيذ حتى التسليم.' if lang == 'ar' else 'Defined scope with direct status tracking until handover.') }}
+          </p>
+        </div>
+
+        <dl class="summary-list">
+          <div class="summary-row">
+            <dt>{{ 'القسم' if lang == 'ar' else 'Department' }}</dt>
+            <dd>{{ cat_labels.get(service['category'], service['category']) }}</dd>
+          </div>
+          <div class="summary-row">
+            <dt>{{ 'نوع المشروع' if lang == 'ar' else 'Deliverable Type' }}</dt>
+            <dd>
+              {% if service['category'] == 'feasibility' %}
+                {{ 'دراسة جدوى' if lang == 'ar' else 'Feasibility Study' }}
+              {% else %}
+                {{ 'خدمة رقمية' if lang == 'ar' else 'Digital Service' }}
+              {% endif %}
+            </dd>
+          </div>
+          <div class="summary-row">
+            <dt>{{ 'السعر الأساسي' if lang == 'ar' else 'Base Price' }}</dt>
+            <dd class="num">{{ '%.2f'|format(service['price']) }} {{ 'ر.س' if lang == 'ar' else 'SAR' }}</dd>
+          </div>
+        </dl>
+
+        <div class="note-box">
+          {{ 'يمكنك إدخال كود الخصم (إن وجد) في الخطوة التالية أثناء إتمام الدفع.' if lang == 'ar' else 'You can apply a promo code (if you have one) on the next checkout step.' }}
+        </div>
+
+        <form method="POST" action="{{ url_for('create_order', service_id=service['service_id']) }}" class="action-row">
+          <button type="submit" class="btn btn-primary">
+            {{ 'تأكيد الطلب والانتقال للدفع' if lang == 'ar' else 'Confirm & Proceed to Payment' }}
+          </button>
+          <a href="{{ url_for('services') }}" class="btn btn-outline">
+            {{ 'العودة للخدمات' if lang == 'ar' else 'Back to Services' }}
+          </a>
+        </form>
+      </div>
+    </div>
+  </section>
+{% endblock %}
