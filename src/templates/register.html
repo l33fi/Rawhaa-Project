@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {{ 'حساب عميل جديد — روحاء' if lang == 'ar' else 'Sign Up — Rawhaa' }}
+{% endblock %}
+
+{% block content %}
+  <section class="auth-wrap">
+    <div class="container">
+      <div class="card form-card form-card-wide">
+        <div class="auth-head">
+          <span class="section-kicker">
+            {{ 'ابدأ مع روحاء' if lang == 'ar' else 'Get Started' }}
+          </span>
+          <h1>{{ 'إنشاء حساب عميل' if lang == 'ar' else 'Create your account' }}</h1>
+          <p>
+            {{ 'سجّل بيانات مشروعك لتقديم الطلبات ومتابعة التسليم خطوة بخطوة.' if lang == 'ar' else 'Set up your profile to place orders and follow deliveries step by step.' }}
+          </p>
+        </div>
+
+        <form method="POST" action="{{ url_for('register') }}">
+          <div class="form-group">
+            <label for="full_name" class="form-label">
+              {{ 'الاسم الكامل' if lang == 'ar' else 'Full Name' }}
+            </label>
+            <input
+              type="text"
+              id="full_name"
+              name="full_name"
+              class="form-control"
+              placeholder="{{ 'مثال: سارة العتيبي' if lang == 'ar' else 'e.g. Sara Al-Otaibi' }}"
+              required
+              autocomplete="name"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="email" class="form-label">
+              {{ 'البريد الإلكتروني' if lang == 'ar' else 'Email Address' }}
+            </label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              class="form-control"
+              placeholder="name@example.com"
+              required
+              autocomplete="email"
+            >
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="phone" class="form-label">
+                {{ 'رقم الجوال (اختياري)' if lang == 'ar' else 'Phone (Optional)' }}
+              </label>
+              <input
+                type="tel"
+                id="phone"
+                name="phone"
+                class="form-control num"
+                placeholder="05XXXXXXXX"
+                autocomplete="tel"
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="business_type" class="form-label">
+                {{ 'مجال المشروع (اختياري)' if lang == 'ar' else 'Business Type (Optional)' }}
+              </label>
+              <input
+                type="text"
+                id="business_type"
+                name="business_type"
+                class="form-control"
+                placeholder="{{ 'مثال: متجر إلكتروني / كافيه' if lang == 'ar' else 'e.g. Online Store / Cafe' }}"
+              >
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="password" class="form-label">
+                {{ 'كلمة المرور' if lang == 'ar' else 'Password' }}
+              </label>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                class="form-control"
+                minlength="8"
+                placeholder="••••••••"
+                required
+                autocomplete="new-password"
+              >
+              <span class="form-hint">
+                {{ '8 أحرف على الأقل' if lang == 'ar' else 'At least 8 characters' }}
+              </span>
+            </div>
+
+            <div class="form-group">
+              <label for="confirm_password" class="form-label">
+                {{ 'تأكيد كلمة المرور' if lang == 'ar' else 'Confirm Password' }}
+              </label>
+              <input
+                type="password"
+                id="confirm_password"
+                name="confirm_password"
+                class="form-control"
+                minlength="8"
+                placeholder="••••••••"
+                required
+                autocomplete="new-password"
+              >
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-full">
+            {{ 'إنشاء الحساب' if lang == 'ar' else 'Create Account' }}
+          </button>
+        </form>
+
+        <div class="auth-foot">
+          <span>
+            {{ 'عندك حساب بالفعل؟' if lang == 'ar' else 'Already registered?' }}
+            <a href="{{ url_for('login') }}">
+              {{ 'سجّل الدخول' if lang == 'ar' else 'Sign in' }}
+            </a>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
