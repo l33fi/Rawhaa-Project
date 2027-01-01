@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {{ 'روحاء — خدمات المشاريع الناشئة' if lang == 'ar' else 'Rawhaa — Digital Services for Startups' }}
+{% endblock %}
+
+{% block content %}
+  {% set cat_labels = {
+    'design': 'التصميم والهوية' if lang == 'ar' else 'Design & Branding',
+    'marketing': 'التسويق' if lang == 'ar' else 'Marketing',
+    'content': 'المحتوى' if lang == 'ar' else 'Content',
+    'feasibility': 'دراسات الجدوى' if lang == 'ar' else 'Feasibility'
+  } %}
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <canvas id="hero-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+
+    <div class="container hero-grid">
+      <div>
+        <span class="hero-eyebrow">
+          {{ 'منصة إدارة الخدمات الرقمية' if lang == 'ar' else 'Digital Services & Project Tracking' }}
+        </span>
+
+        <h1>
+          {% if lang == 'ar' %}
+            نحوّل فكرة مشروعك إلى هوية، خطة تسويق، ودراسة جدوى واضحة.
+          {% else %}
+            Clear scope for your brand, marketing plan, content, and feasibility study.
+          {% endif %}
+        </h1>
+
+        <p>
+          {% if lang == 'ar' %}
+            في روحاء نعمل مع أصحاب المشاريع الناشئة بنطاق عمل محدد ومواعيد تسليم واضحة — من تقديم الطلب وحتى استلام الملفات النهائية.
+          {% else %}
+            Rawhaa works with early-stage businesses from brief to final handover, with tracked milestones and direct team support.
+          {% endif %}
+        </p>
+
+        <div class="hero-cta">
+          <a href="{{ url_for('services') }}" class="btn btn-primary">
+            {{ 'تصفح الخدمات' if lang == 'ar' else 'Browse Services' }}
+          </a>
+
+          {% if session.get('user_type') == 'client' %}
+            <a href="{{ url_for('client_dashboard') }}" class="btn btn-outline">
+              {{ 'متابعة طلباتي' if lang == 'ar' else 'View My Orders' }}
+            </a>
+          {% elif session.get('user_type') == 'staff' %}
+            <a href="{{ url_for('staff_dashboard') }}" class="btn btn-outline">
+              {{ 'فتح لوحة الفريق' if lang == 'ar' else 'Open Staff Board' }}
+            </a>
+          {% else %}
+            <a href="{{ url_for('register') }}" class="btn btn-outline">
+              {{ 'إنشاء حساب عميل' if lang == 'ar' else 'Create Client Account' }}
+            </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Subtle floating deliverable previews -->
+      <div class="hero-stack" aria-hidden="true">
+        <div class="card float-card">
+          <div class="preview-head">
+            <span class="num preview-meta">#RW-104</span>
+            <span class="status-badge status-in_progress">
+              {{ 'قيد التنفيذ' if lang == 'ar' else 'In Progress' }}
+            </span>
+          </div>
+          <h3 class="preview-title">
+            {{ 'تصميم هوية بصرية كاملة' if lang == 'ar' else 'Brand Identity Package' }}
+          </h3>
+          <p class="preview-meta">
+            {{ 'دليل الشعار، لوحة الألوان، وقوالب الاستخدام.' if lang == 'ar' else 'Logo guidelines, color system, and usage kit.' }}
+          </p>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: 68%;"></div>
+          </div>
+        </div>
+
+        <div class="card float-card">
+          <div class="preview-head">
+            <span class="num preview-meta">#RW-098</span>
+            <span class="status-badge status-delivered">
+              {{ 'تم التسليم' if lang == 'ar' else 'Delivered' }}
+            </span>
+          </div>
+          <h3 class="preview-title">
+            {{ 'دراسة جدوى مبدئية لمشروع' if lang == 'ar' else 'Initial Feasibility Study' }}
+          </h3>
+          <p class="preview-meta">
+            {{ 'التسليم: ملف PDF + نموذج مالي قابل للتعديل' if lang == 'ar' else 'Handover: PDF report + editable financial sheet' }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Four Core Categories -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">
+            {{ 'الأقسام الرئيسية' if lang == 'ar' else 'Core Departments' }}
+          </span>
+          <h2>
+            {{ 'أربعة مجالات نغطيها من مكان واحد' if lang == 'ar' else 'Four focused areas under one roof' }}
+          </h2>
+        </div>
+      </div>
+
+      <div class="pillars-grid">
+        <article class="card card-interactive pillar-card">
+          <svg class="icon-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+            <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+          </svg>
+          <h3>{{ 'التصميم والهوية' if lang == 'ar' else 'Design & Branding' }}</h3>
+          <p>
+            {{ 'شعارات، أدلة هوية بصرية، ومطبوعات جاهزة للتنفيذ.' if lang == 'ar' else 'Logos, brand guidelines, and print-ready visual systems.' }}
+          </p>
+        </article>
+
+        <article class="card card-interactive pillar-card">
+          <svg class="icon-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"/>
+            <path d="M7 15l4-4 3 3 5-6"/>
+          </svg>
+          <h3>{{ 'التسويق' if lang == 'ar' else 'Marketing' }}</h3>
+          <p>
+            {{ 'خطط إطلاق، استراتيجيات قنوات، وتقارير أداء واضحة.' if lang == 'ar' else 'Launch plans, channel strategies, and clear reporting.' }}
+          </p>
+        </article>
+
+        <article class="card card-interactive pillar-card">
+          <svg class="icon-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6"/>
+            <path d="M8 13h8M8 17h5"/>
+          </svg>
+          <h3>{{ 'المحتوى' if lang == 'ar' else 'Content' }}</h3>
+          <p>
+            {{ 'تقويم محتوى شهري، كتابة تعريفية، وصياغة صفحات العرض.' if lang == 'ar' else 'Monthly content calendars, brand copy, and landing pages.' }}
+          </p>
+        </article>
+
+        <article class="card card-interactive pillar-card">
+          <svg class="icon-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="3" width="16" height="18" rx="2"/>
+            <path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/>
+          </svg>
+          <h3>{{ 'دراسات الجدوى' if lang == 'ar' else 'Feasibility Studies' }}</h3>
+          <p>
+            {{ 'تحليل السوق، التكاليف التقديرية، وتوقعات نقطة التعادل.' if lang == 'ar' else 'Market sizing, cost estimates, and break-even projections.' }}
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Services Preview from SQLite -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">
+            {{ 'الخدمات المتاحة' if lang == 'ar' else 'Available Services' }}
+          </span>
+          <h2>
+            {{ 'مختارات من كتالوج روحاء' if lang == 'ar' else 'Featured from the Rawhaa catalog' }}
+          </h2>
+        </div>
+        <a href="{{ url_for('services') }}" class="btn btn-outline btn-sm">
+          {{ 'عرض كل الخدمات' if lang == 'ar' else 'View All Services' }}
+        </a>
+      </div>
+
+      {% if services %}
+        <div class="grid-services">
+          {% for s in services[:4] %}
+            <article class="card card-interactive service-card">
+              <span class="service-cat">{{ cat_labels.get(s['category'], s['category']) }}</span>
+              <h3>{{ s['title'] }}</h3>
+              <p>
+                {{ s['description'] or ('نطاق عمل محدد مع متابعة مباشرة لحالة التنفيذ.' if lang == 'ar' else 'Defined scope with direct status tracking.') }}
+              </p>
+              <div class="service-foot">
+                <span class="service-price num">
+                  {{ '%.2f'|format(s['price']) }}
+                  {{ 'ر.س' if lang == 'ar' else 'SAR' }}
+                </span>
+                <a href="{{ url_for('create_order', service_id=s['service_id']) }}" class="btn btn-teal btn-sm">
+                  {{ 'طلب الخدمة' if lang == 'ar' else 'Order Now' }}
+                </a>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="card empty-box">
+          <p>
+            {% if lang == 'ar' %}
+              لا توجد خدمات مضافة في قاعدة البيانات حتى الآن. بمجرد إضافة الخدمات من لوحة الفريق ستظهر هنا تلقائياً.
+            {% else %}
+              No services are listed in the database yet. Once added from the staff panel, they will appear here automatically.
+            {% endif %}
+          </p>
+          {% if session.get('user_type') == 'staff' and session.get('role') in ('admin', 'manager') %}
+            <a href="{{ url_for('staff_services') }}" class="btn btn-primary btn-sm">
+              {{ 'إضافة أول خدمة' if lang == 'ar' else 'Add First Service' }}
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Simple 3-Step Workflow -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">
+            {{ 'آلية العمل' if lang == 'ar' else 'How It Works' }}
+          </span>
+          <h2>
+            {{ 'ثلاث خطوات من الطلب إلى التسليم' if lang == 'ar' else 'Three steps from order to handover' }}
+          </h2>
+        </div>
+      </div>
+
+      <div class="steps-grid">
+        <div class="card">
+          <span class="step-num num">01</span>
+          <h3>{{ 'اختر الخدمة المناسبة' if lang == 'ar' else 'Pick your service' }}</h3>
+          <p>
+            {{ 'تصفّح الخدمات حسب القسم والأسعار المعلنة، وأنشئ طلبك مباشرة.' if lang == 'ar' else 'Browse by department with transparent pricing and place your order.' }}
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="step-num num">02</span>
+          <h3>{{ 'تأكيد الدفع والتعيين' if lang == 'ar' else 'Payment & assignment' }}</h3>
+          <p>
+            {{ 'أكمل الدفع (مع إمكانية تطبيق كود خصم) ويُسنَد الطلب للمختص فوراً.' if lang == 'ar' else 'Complete checkout (promo codes supported) and your order is assigned right away.' }}
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="step-num num">03</span>
+          <h3>{{ 'المتابعة واستلام الملفات' if lang == 'ar' else 'Track & receive files' }}</h3>
+          <p>
+            {{ 'تابع حالة طلبك من لوحتك وافتح تذكرة دعم لأي استفسار في أي وقت.' if lang == 'ar' else 'Follow progress from your dashboard and open a support ticket anytime.' }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
