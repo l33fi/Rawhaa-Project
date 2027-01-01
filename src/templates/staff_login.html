@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {{ 'دخول الفريق — روحاء' if lang == 'ar' else 'Staff Login — Rawhaa' }}
+{% endblock %}
+
+{% block content %}
+  <section class="auth-wrap">
+    <div class="container">
+      <div class="card form-card staff-card-accent">
+        <div class="auth-head">
+          <span class="section-kicker">
+            {{ 'مساحة عمل الفريق' if lang == 'ar' else 'Internal Workspace' }}
+          </span>
+          <h1>{{ 'تسجيل دخول الفريق' if lang == 'ar' else 'Staff sign in' }}</h1>
+          <p>
+            {{ 'مخصص للإدارة، المختصين، وفريق الدعم الفني.' if lang == 'ar' else 'For admins, managers, specialists, and support agents.' }}
+          </p>
+        </div>
+
+        <form method="POST" action="{{ url_for('staff_login') }}">
+          <div class="form-group">
+            <label for="email" class="form-label">
+              {{ 'البريد الوظيفي' if lang == 'ar' else 'Work Email' }}
+            </label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              class="form-control"
+              placeholder="staff@example.com"
+              required
+              autocomplete="email"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="password" class="form-label">
+              {{ 'كلمة المرور' if lang == 'ar' else 'Password' }}
+            </label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="form-control"
+              placeholder="••••••••"
+              required
+              autocomplete="current-password"
+            >
+          </div>
+
+          <button type="submit" class="btn btn-primary w-full">
+            {{ 'دخول لوحة الفريق' if lang == 'ar' else 'Open Staff Board' }}
+          </button>
+        </form>
+
+        <div class="auth-foot">
+          <a href="{{ url_for('login') }}">
+            {{ '← العودة لدخول العملاء' if lang == 'ar' else '← Back to client login' }}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
