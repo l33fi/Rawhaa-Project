@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {{ 'المدفوعات — روحاء' if lang == 'ar' else 'Payments — Rawhaa' }}
+{% endblock %}
+
+{% block content %}
+  {% set pay_labels = {
+    'pending': 'معلّق' if lang == 'ar' else 'Pending',
+    'paid': 'مدفوع' if lang == 'ar' else 'Paid',
+    'failed': 'فاشل' if lang == 'ar' else 'Failed',
+    'refunded': 'مسترجع' if lang == 'ar' else 'Refunded'
+  } %}
+
+  {% set method_labels = {
+    'mada': 'مدى' if lang == 'ar' else 'Mada',
+    'credit_card': 'بطاقة ائتمان' if lang == 'ar' else 'Credit Card',
+    'apple_pay': 'Apple Pay',
+    'bank_transfer': 'تحويل بنكي' if lang == 'ar' else 'Bank Transfer'
+  } %}
+
+  {% set ns = namespace(paid_total=0.0, paid_count=0) %}
+  {% for pay in payments %}
+    {% if pay['payment_status'] == 'paid' %}
+      {% set ns.paid_total = ns.paid_total + pay['amount_paid'] %}
+      {% set ns.paid_count = ns.paid_count + 1 %}
+    {% endif %}
+  {% endfor %}
+
+  <section class="dash-wrap">
+    <div class="container">
+      <div class="dash-head">
+        <div>
+          <span class="section-kicker">
+            {{ 'لوحة الإدارة' if lang == 'ar' else 'Admin Panel' }}
+          </span>
+          <h1>{{ 'سجل المدفوعات' if lang == 'ar' else 'Payments Ledger' }}</h1>
+          <p>
+            {{ 'مراجعة كل العمليات المالية، أكواد الخصم المستخدمة، وتحديث حالة الدفع.' if lang == 'ar' else 'Review all transactions, applied promo codes, and payment statuses.' }}
+          </p>
+        </div>
+        <div class="dash-actions">
+          <a href="{{ url_for('staff_dashboard') }}" class="btn btn-outline btn-sm">
+            {{ '← لوحة الفريق' if lang == 'ar' else '← Staff Board' }}
+          </a>
+        </div>
+      </div>
+
+      <!-- Revenue Summary -->
+      <div class="stats-grid">
+        <div class="card stat-card">
+          <span class="stat-label">{{ 'إجمالي المدفوع' if lang == 'ar' else 'Total Paid Revenue' }}</span>
+          <span class="stat-value stat-value-teal num">
+            {{ '%.2f'|format(ns.paid_total) }} {{ 'ر.س' if lang == 'ar' else 'SAR' }}
+          </span>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-label">{{ 'العمليات المدفوعة' if lang == 'ar' else 'Paid Transactions' }}</span>
+          <span class="stat-value num">{{ ns.paid_count }}</span>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-label">{{ 'إجمالي السجلات' if lang == 'ar' else 'Total Records' }}</span>
+          <span class="stat-value num">{{ payments|length }}</span>
+        </div>
+      </div>
+
+      <!-- Payments Table -->
+      <div class="panel-section">
+        {% if payments %}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>{{ 'الطلب والعميل' if lang == 'ar' else 'Order & Client' }}</th>
+                  <th>{{ 'المبلغ المدفوع' if lang == 'ar' else 'Amount Paid' }}</th>
+                  <th>{{ 'الطريقة والمرجع' if lang == 'ar' else 'Method & Ref' }}</th>
+                  <th>{{ 'الكود' if lang == 'ar' else 'Promo' }}</th>
+                  <th>{{ 'الحالة' if lang == 'ar' else 'Status' }}</th>
+                  <th>{{ 'تحديث الحالة' if lang == 'ar' else 'Update Status' }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for pay in payments %}
+                  <tr>
+                    <td class="num">#{{ pay['payment_id'] }}</td>
+                    <td>
+                      <strong>#{{ pay['order_id'] }} — {{ pay['service_title'] }}</strong>
+                      <span class="table-sub">
+                        {{ pay['client_name'] }}
+                        {% if pay['payment_date'] %}
+                          · {{ pay['payment_date'][:10] }}
+                        {% endif %}
+                      </span>
+                    </td>
+                    <td class="num">
+                      <strong>{{ '%.2f'|format(pay['amount_paid']) }}</strong>
+                      {{ 'ر.س' if lang == 'ar' else 'SAR' }}
+                    </td>
+                    <td>
+                      {{ method_labels.get(pay['payment_method'], pay['payment_method']) }}
+                      {% if pay['transaction_ref'] %}
+                        <span class="table-sub num">{{ pay['transaction_ref'] }}</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if pay['promo_code'] %}
+                        <span class="code-tag">{{ pay['promo_code'] }}</span>
+                      {% else %}
+                        <span class="table-sub">—</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <span class="status-badge status-{{ pay['payment_status'] }}">
+                        {{ pay_labels.get(pay['payment_status'], pay['payment_status']) }}
+                      </span>
+                    </td>
+                    <td>
+                      <form method="POST" action="{{ url_for('staff_update_payment_status', payment_id=pay['payment_id']) }}" class="inline-form">
+                        <select name="payment_status" class="compact-control">
+                          {% for st in payment_statuses %}
+                            <option value="{{ st }}" {{ 'selected' if pay['payment_status'] == st else '' }}>
+                              {{ pay_labels.get(st, st) }}
+                            </option>
+                          {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-outline btn-sm">
+                          {{ 'تحديث' if lang == 'ar' else 'Update' }}
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="card empty-box">
+            {{ 'لا توجد مدفوعات مسجلة بعد.' if lang == 'ar' else 'No payment records yet.' }}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endblock %}
