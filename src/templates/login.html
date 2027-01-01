@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {{ 'دخول العميل — روحاء' if lang == 'ar' else 'Client Login — Rawhaa' }}
+{% endblock %}
+
+{% block content %}
+  <section class="auth-wrap">
+    <div class="container">
+      <div class="card form-card">
+        <div class="auth-head">
+          <span class="section-kicker">
+            {{ 'بوابة العملاء' if lang == 'ar' else 'Client Portal' }}
+          </span>
+          <h1>{{ 'تسجيل الدخول' if lang == 'ar' else 'Welcome back' }}</h1>
+          <p>
+            {{ 'ادخل لمتابعة طلباتك والمدفوعات وتذاكر الدعم.' if lang == 'ar' else 'Sign in to track your orders, payments, and support tickets.' }}
+          </p>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}">
+          <div class="form-group">
+            <label for="email" class="form-label">
+              {{ 'البريد الإلكتروني' if lang == 'ar' else 'Email Address' }}
+            </label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              class="form-control"
+              placeholder="name@example.com"
+              required
+              autocomplete="email"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="password" class="form-label">
+              {{ 'كلمة المرور' if lang == 'ar' else 'Password' }}
+            </label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="form-control"
+              placeholder="••••••••"
+              required
+              autocomplete="current-password"
+            >
+          </div>
+
+          <button type="submit" class="btn btn-primary w-full">
+            {{ 'دخول إلى لوحتي' if lang == 'ar' else 'Sign In' }}
+          </button>
+        </form>
+
+        <div class="auth-foot">
+          <span>
+            {{ 'ما عندك حساب؟' if lang == 'ar' else 'New to Rawhaa?' }}
+            <a href="{{ url_for('register') }}">
+              {{ 'أنشئ حساباً جديداً' if lang == 'ar' else 'Create an account' }}
+            </a>
+          </span>
+          <a href="{{ url_for('staff_login') }}">
+            {{ 'دخول الفريق' if lang == 'ar' else 'Staff login' }}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
