@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {{ 'أكواد الخصم — روحاء' if lang == 'ar' else 'Promo Codes — Rawhaa' }}
+{% endblock %}
+
+{% block content %}
+  <section class="dash-wrap">
+    <div class="container">
+      <div class="dash-head">
+        <div>
+          <span class="section-kicker">
+            {{ 'لوحة الإدارة' if lang == 'ar' else 'Admin Panel' }}
+          </span>
+          <h1>{{ 'أكواد الخصم' if lang == 'ar' else 'Promo Codes' }}</h1>
+          <p>
+            {{ 'أنشئ أكواد خصم لاستخدامها أثناء إتمام الدفع، أو أوقف أي كود منتهٍ مع حفظ سجل المدفوعات.' if lang == 'ar' else 'Create discount codes for checkout, or deactivate codes while preserving payment history.' }}
+          </p>
+        </div>
+        <div class="dash-actions">
+          <a href="{{ url_for('staff_dashboard') }}" class="btn btn-outline btn-sm">
+            {{ '← لوحة الفريق' if lang == 'ar' else '← Staff Board' }}
+          </a>
+        </div>
+      </div>
+
+      <!-- Create Promo Code Form -->
+      <div class="card">
+        <div class="panel-head">
+          <h2>{{ 'إنشاء كود جديد' if lang == 'ar' else 'Create Promo Code' }}</h2>
+        </div>
+
+        <form method="POST" action="{{ url_for('staff_add_promo') }}" class="form-grid-admin">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="code" class="form-label">{{ 'الكود' if lang == 'ar' else 'Code' }}</label>
+            <input
+              type="text"
+              id="code"
+              name="code"
+              class="form-control"
+              placeholder="RAWHAA15"
+              style="text-transform: uppercase;"
+              required
+            >
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="discount_percent" class="form-label">{{ 'نسبة الخصم (%)' if lang == 'ar' else 'Discount (%)' }}</label>
+            <input
+              type="number"
+              id="discount_percent"
+              name="discount_percent"
+              class="form-control num"
+              min="1"
+              max="100"
+              step="0.5"
+              placeholder="15"
+              required
+            >
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="expiry_date" class="form-label">
+              {{ 'تاريخ الانتهاء (اختياري)' if lang == 'ar' else 'Expiry Date (Optional)' }}
+            </label>
+            <input
+              type="date"
+              id="expiry_date"
+              name="expiry_date"
+              class="form-control num"
+            >
+          </div>
+
+          <div>
+            <button type="submit" class="btn btn-primary">
+              {{ 'حفظ الكود' if lang == 'ar' else 'Save Code' }}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Existing Promos Table -->
+      <div class="panel-section">
+        <div class="panel-head">
+          <h2>{{ 'الأكواد المسجلة' if lang == 'ar' else 'All Promo Codes' }}</h2>
+          <span class="panel-count num">{{ promos|length }}</span>
+        </div>
+
+        {% if promos %}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>{{ 'الكود' if lang == 'ar' else 'Code' }}</th>
+                  <th>{{ 'نسبة الخصم' if lang == 'ar' else 'Discount' }}</th>
+                  <th>{{ 'تاريخ الانتهاء' if lang == 'ar' else 'Expires' }}</th>
+                  <th>{{ 'أنشأه' if lang == 'ar' else 'Created By' }}</th>
+                  <th>{{ 'الحالة' if lang == 'ar' else 'Status' }}</th>
+                  <th>{{ 'إجراء' if lang == 'ar' else 'Action' }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for p in promos %}
+                  <tr class="{{ 'row-inactive' if p['is_active'] != 1 else '' }}">
+                    <td class="num">#{{ p['promo_id'] }}</td>
+                    <td><span class="code-tag">{{ p['code'] }}</span></td>
+                    <td class="num">{{ p['discount_percent'] }}%</td>
+                    <td class="num">{{ p['expiry_date'] or ('مفتوح' if lang == 'ar' else 'No expiry') }}</td>
+                    <td>{{ p['created_by_name'] or '—' }}</td>
+                    <td>
+                      {% if p['is_active'] == 1 %}
+                        <span class="status-badge status-active">{{ 'نشط' if lang == 'ar' else 'Active' }}</span>
+                      {% else %}
+                        <span class="status-badge status-inactive">{{ 'موقوف' if lang == 'ar' else 'Inactive' }}</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if p['is_active'] == 1 %}
+                        <form method="POST" action="{{ url_for('staff_deactivate_promo', promo_id=p['promo_id']) }}">
+                          <button type="submit" class="btn btn-outline btn-sm">
+                            {{ 'إيقاف' if lang == 'ar' else 'Deactivate' }}
+                          </button>
+                        </form>
+                      {% else %}
+                        <span class="table-sub">—</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="card empty-box">
+            {{ 'لا توجد أكواد خصم بعد.' if lang == 'ar' else 'No promo codes created yet.' }}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endblock %}
