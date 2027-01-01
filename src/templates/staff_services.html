@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {{ 'إدارة الخدمات — روحاء' if lang == 'ar' else 'Services Management — Rawhaa' }}
+{% endblock %}
+
+{% block content %}
+  {% set cat_labels = {
+    'design': 'التصميم والهوية' if lang == 'ar' else 'Design & Branding',
+    'marketing': 'التسويق' if lang == 'ar' else 'Marketing',
+    'content': 'المحتوى' if lang == 'ar' else 'Content',
+    'feasibility': 'دراسات الجدوى' if lang == 'ar' else 'Feasibility'
+  } %}
+
+  <section class="dash-wrap">
+    <div class="container">
+      <div class="dash-head">
+        <div>
+          <span class="section-kicker">
+            {{ 'لوحة الإدارة' if lang == 'ar' else 'Admin Panel' }}
+          </span>
+          <h1>{{ 'إدارة الخدمات' if lang == 'ar' else 'Manage Services' }}</h1>
+          <p>
+            {{ 'الخدمات النشطة هنا تظهر مباشرة في الصفحة الرئيسية وصفحة الكتالوج.' if lang == 'ar' else 'Active services listed here appear immediately on the home and catalog pages.' }}
+          </p>
+        </div>
+        <div class="dash-actions">
+          <a href="{{ url_for('services') }}" class="btn btn-outline btn-sm">
+            {{ 'معاينة الكتالوج' if lang == 'ar' else 'Preview Catalog' }}
+          </a>
+          <a href="{{ url_for('staff_dashboard') }}" class="btn btn-outline btn-sm">
+            {{ '← لوحة الفريق' if lang == 'ar' else '← Staff Board' }}
+          </a>
+        </div>
+      </div>
+
+      <!-- Add New Service Form -->
+      <div class="card">
+        <div class="panel-head">
+          <h2>{{ 'إضافة خدمة جديدة' if lang == 'ar' else 'Add New Service' }}</h2>
+        </div>
+
+        <form method="POST" action="{{ url_for('staff_add_service') }}" class="form-grid-admin">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="title" class="form-label">{{ 'اسم الخدمة' if lang == 'ar' else 'Service Title' }}</label>
+            <input
+              type="text"
+              id="title"
+              name="title"
+              class="form-control"
+              placeholder="{{ 'مثال: تصميم هوية بصرية كاملة' if lang == 'ar' else 'e.g. Brand Identity Kit' }}"
+              required
+            >
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="category" class="form-label">{{ 'القسم' if lang == 'ar' else 'Category' }}</label>
+            <select id="category" name="category" class="form-control" required>
+              {% for cat in categories %}
+                <option value="{{ cat }}">{{ cat_labels.get(cat, cat) }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="price" class="form-label">{{ 'السعر (ر.س)' if lang == 'ar' else 'Price (SAR)' }}</label>
+            <input
+              type="number"
+              id="price"
+              name="price"
+              class="form-control num"
+              min="0"
+              step="0.01"
+              placeholder="1500"
+              required
+            >
+          </div>
+
+          <div class="form-group form-span-full" style="margin-bottom: 0;">
+            <label for="description" class="form-label">
+              {{ 'وصف مختصر (اختياري)' if lang == 'ar' else 'Short Description (Optional)' }}
+            </label>
+            <input
+              type="text"
+              id="description"
+              name="description"
+              class="form-control"
+              placeholder="{{ 'ماذا تشمل هذه الخدمة ومخرجاتها الأساسية؟' if lang == 'ar' else 'What is included in this service scope?' }}"
+            >
+          </div>
+
+          <div>
+            <button type="submit" class="btn btn-primary">
+              {{ 'إضافة الخدمة' if lang == 'ar' else 'Add Service' }}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Existing Services Table -->
+      <div class="panel-section">
+        <div class="panel-head">
+          <h2>{{ 'جميع الخدمات' if lang == 'ar' else 'All Services' }}</h2>
+          <span class="panel-count num">{{ services|length }}</span>
+        </div>
+
+        {% if services %}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>{{ 'الخدمة' if lang == 'ar' else 'Service' }}</th>
+                  <th>{{ 'القسم' if lang == 'ar' else 'Category' }}</th>
+                  <th>{{ 'السعر' if lang == 'ar' else 'Price' }}</th>
+                  <th>{{ 'الحالة' if lang == 'ar' else 'Status' }}</th>
+                  <th>{{ 'إجراء' if lang == 'ar' else 'Action' }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for s in services %}
+                  <tr class="{{ 'row-inactive' if s['is_active'] != 1 else '' }}">
+                    <td class="num">#{{ s['service_id'] }}</td>
+                    <td>
+                      <strong>{{ s['title'] }}</strong>
+                      {% if s['description'] %}
+                        <span class="table-sub">{{ s['description'] }}</span>
+                      {% endif %}
+                    </td>
+                    <td>{{ cat_labels.get(s['category'], s['category']) }}</td>
+                    <td class="num">
+                      {{ '%.2f'|format(s['price']) }}
+                      {{ 'ر.س' if lang == 'ar' else 'SAR' }}
+                    </td>
+                    <td>
+                      {% if s['is_active'] == 1 %}
+                        <span class="status-badge status-active">{{ 'نشطة' if lang == 'ar' else 'Active' }}</span>
+                      {% else %}
+                        <span class="status-badge status-inactive">{{ 'موقوفة' if lang == 'ar' else 'Inactive' }}</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <form method="POST" action="{{ url_for('staff_toggle_service', service_id=s['service_id']) }}">
+                        <button type="submit" class="btn btn-outline btn-sm">
+                          {% if s['is_active'] == 1 %}
+                            {{ 'إيقاف' if lang == 'ar' else 'Deactivate' }}
+                          {% else %}
+                            {{ 'تفعيل' if lang == 'ar' else 'Activate' }}
+                          {% endif %}
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="card empty-box">
+            {{ 'لا توجد خدمات بعد — أضيفي أول خدمة من النموذج أعلاه.' if lang == 'ar' else 'No services yet — add your first service above.' }}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endblock %}
